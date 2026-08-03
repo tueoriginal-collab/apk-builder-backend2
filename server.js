@@ -8,8 +8,22 @@ const { v4: uuidv4 } = require('uuid');
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-// CORS - libera tudo para teste. Em produção, restrinja para seu domínio Netlify
-app.use(cors({ origin: process.env.CORS_ORIGIN || '*' }));
+// CORS - aceita origens do Netlify e localhost
+const allowedOrigins = [
+  'https://imaginative-dodol-111ed3.netlify.app',
+  'https://magenta-tartufo-74bbce.netlify.app',
+  'http://localhost:5173'
+];
+
+app.use(cors({
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  }
+}));
 app.use(express.json());
 
 // Cria pastas se não existirem
